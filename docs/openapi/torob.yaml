@@ -1,0 +1,181 @@
+openapi: 3.0.3
+info:
+  title: Torob Integration API
+  version: 1.0.0
+  description: |
+    Torob Product Sync (v3) and Order Tracking (v1) endpoints.
+    Both endpoints require EdDSA JWT authentication in the `X-Torob-Token` header
+    (plus `X-Torob-Token-Version: 1`). The JWT `aud` claim must match the Host header
+    of the request, and the token must be signed with the shop's Ed25519 secret key.
+
+servers:
+  - url: https://your-shop.dev
+    description: Production
+  - url: http://localhost:8000
+    description: Local development
+
+security:
+  - TorobJWT: []
+
+paths:
+  /torob_api/v3/products:
+    post:
+      summary: Product Sync v3
+      description: |
+        Torob regularly polls the shop for product data. The shop responds with
+        the full product catalog in the Torob Product Sync v3 format.
+        The endpoint is subject to the `page_size` and `product_sort` shop settings.
+      tags: [Products]
+      parameters:
+        - name: X-Torob-Token-Version
+          in: header
+          required: true
+          schema: { type: string, enum: ['1'] }
+          description: JWT protocol version.
+      responses:
+        '200':
+          description: Product catalog payload
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductSyncResponse' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /torob/v1/orders:
+    get:
+      summary: Order Tracking v1
+      description: |
+        Torob fetches orders to track conversions initiated from Torob clicks.
+        Order attribution uses the `torob_clid` captured on storefront referral
+        clicks (stored as `torob_clid` on the order). Only orders with a Torob
+        click id and paid status are returned.
+      tags: [Orders]
+      parameters:
+        - name: X-Torob-Token-Version
+          in: header
+          required: true
+          schema: { type: string, enum: ['1'] }
+          description: JWT protocol version.
+      responses:
+        '200':
+          description: Order payload
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderTrackingResponse' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+components:
+  securitySchemes:
+    TorobJWT:
+      type: apiKey
+      in: header
+      name: X-Torob-Token
+      description: |
+        EdDSA (Ed25519) signed JWT. The `aud` claim must equal the request Host
+        header. Algorithm must be `EdDSA`, key id must match `token_version`
+        configured in the shop.
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+    Unauthorized:
+      description: Invalid or expired token
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+    ServerError:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+
+  schemas:
+    ProductSyncResponse:
+      type: object
+      required: [data, page_info, metadata]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/Product' }
+        page_info:
+          $ref: '#/components/schemas/PageInfo'
+        metadata:
+          type: object
+          properties:
+            sync_time: { type: string, format: date-time }
+            shop_name: { type: string }
+            settings:
+              type: object
+              properties:
+                webhook_token: { type: string }
+
+    Product:
+      type: object
+      additionalProperties: true
+      description: Torob Product Sync v3 product object (fields follow Torob's product spec).
+
+    PageInfo:
+      type: object
+      required: [page, page_size, total, has_more]
+      properties:
+        page: { type: integer }
+        page_size: { type: integer }
+        total: { type: integer }
+        has_more: { type: boolean }
+
+    OrderTrackingResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/Order' }
+
+    Order:
+      type: object
+      required: [order_id, order_number, external_order_id, status, created_at, total, currency, customer, items]
+      properties:
+        order_id: { type: integer, description: Internal order id }
+        order_number: { type: string }
+        external_order_id: { type: string }
+        status: { type: string }
+        torob_clid: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+        total: { type: number }
+        currency: { type: string }
+        customer:
+          type: object
+          properties:
+            name: { type: string }
+            email: { type: string }
+            phone: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id: { type: integer }
+              name: { type: string }
+              quantity: { type: integer }
+              price: { type: number }

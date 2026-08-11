@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] { display: none !important; }
+
+/* Hide TinyMCE branding and upgrade promo */
+.tox-statusbar__branding,
+.tox-promotion {
+    display: none !important;
+}

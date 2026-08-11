@@ -1,0 +1,68 @@
+<?php
+
+namespace App\SMS\Drivers;
+
+use App\SMS\Contracts\SmsDriver;
+use App\SMS\SmsResult;
+use Illuminate\Support\Facades\Http;
+
+abstract class AbstractRestDriver implements SmsDriver
+{
+    /** @var array<string, mixed> */
+    protected array $config = [];
+
+    public function __construct(array $config = [])
+    {
+        $this->config = $config;
+    }
+
+    public function setConfig(array $config): void
+    {
+        $this->config = array_merge($this->config, $config);
+    }
+
+    /** Process a response into a normalized SmsResult. */
+    abstract public function parseResponse(array $raw, string $to, string $message): SmsResult;
+
+    /** Build the HTTP request for a regular SMS send. @return array{method:string,url:string,headers:array,body:array|string} */
+    abstract public function buildSendPayload(string $to, string $message, array $options = []): array;
+
+    protected function client()
+    {
+        return Http::timeout((int) ($this->config['timeout'] ?? 30))
+            ->withOptions(['verify' => (bool) ($this->config['ssl_verify'] ?? true)])
+            ->withHeaders($this->config['headers'] ?? []);
+    }
+
+    protected function sendHttp(string $method, string $url, array $headers = [], array|string $body = []): array
+    {
+        $response = $this->client()->withHeaders($headers)->send($method, $url, $body !== [] ? ['json' => $body] : []);
+
+        return [
+            'http_status' => $response->status(),
+            'body' => $response->json() ?? $response->body(),
+            'raw' => $response->body(),
+        ];
+    }
+
+    /** Default pattern-based send falls back to a normal text send. */
+    public function sendPattern(string $patternId, string $to, array $variables): SmsResult
+    {
+        $message = $this->resolvePatternMessage($patternId, $variables);
+
+        return $this->send($to, $message, ['pattern_id' => $patternId, 'variables' => $variables]);
+    }
+
+    /** Substitute placeholders in a pattern message template. */
+    protected function resolvePatternMessage(string $patternId, array $variables): string
+    {
+        // Drivers that support native patterns should override buildSendPayload;
+        // this fallback builds a message from the 'pattern_template' config if available.
+        $template = $this->config['pattern_templates'][$patternId] ?? '';
+        foreach ($variables as $key => $value) {
+            $template = str_replace(['%' . $key . '%', '{' . $key . '}', '@' . $key . '@'], (string) $value, $template);
+        }
+
+        return $template ?: 'Your verification code is: ' . ($variables['code'] ?? $variables['otp'] ?? '');
+    }
+}

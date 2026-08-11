@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php artisan *)",
+      "Bash(php -d memory_limit=256M artisan cache:snapshot)",
+      "Bash(timeout 20 php -d memory_limit=256M artisan tinker --execute=\"echo json_encode\\(App\\\\Services\\\\Cache\\\\CacheMetricsRecorder::flush\\(\\)\\);\")",
+      "Bash(timeout 20 php -d memory_limit=256M artisan tinker --execute=\"echo json_encode\\(app\\(App\\\\Services\\\\Cache\\\\CacheDriverManager::class\\)->activeMetrics\\(\\)\\);\")",
+      "Bash(timeout 25 php -d memory_limit=256M artisan tinker '--execute= *)",
+      "Bash(timeout 25 php -d memory_limit=256M artisan tether --help)",
+      "Bash(timeout 25 php -d memory_limit=256M artisan tinker '--execute=foreach \\(['\\\\''CacheDriverManager'\\\\'','\\\\''CacheWarmingService'\\\\'','\\\\''CacheBackupService'\\\\'','\\\\''CacheNotifier'\\\\''] as $s\\) { try { app\\('\\\\''App\\\\\\\\Services\\\\\\\\Cache\\\\\\\\'\\\\''.$s\\); echo $s.'\\\\'': OK\\\\n'\\\\''; } catch \\(\\\\Throwable $e\\) { echo $s.'\\\\'': '\\\\''.$e->getMessage\\(\\).'\\\\''\\\\n'\\\\''; } }')",
+      "Bash(timeout 40 php -d memory_limit=256M _dbg_svc.php)",
+      "Bash(timeout 30 php _dbg_bak.php)"
+    ]
+  }
+}

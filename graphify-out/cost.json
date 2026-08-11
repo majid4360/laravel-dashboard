@@ -1,0 +1,25 @@
+{
+  "runs": [
+    {
+      "date": "2026-08-07T09:06:05.255224+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 232
+    },
+    {
+      "date": "2026-08-09T11:08:40.080222+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 980
+    },
+    {
+      "date": "2026-08-09T11:20:54.565575+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 984,
+      "note": "rebuild without CKEditor"
+    }
+  ],
+  "total_input_tokens": 0,
+  "total_output_tokens": 0
+}

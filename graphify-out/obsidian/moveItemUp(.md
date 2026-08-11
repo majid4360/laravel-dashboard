@@ -1,0 +1,16 @@
+---
+source_file: "resources/views/livewire/admin/menu-tree-node.blade.php"
+type: "code"
+community: "Community 148"
+tags:
+  - graphify/code
+  - graphify/EXTRACTED
+  - community/Community_148
+---
+
+# moveItemUp(
+
+## Connections
+- [[menu-tree-node.blade.php]] - `binds_method` [EXTRACTED]
+
+#graphify/code #graphify/EXTRACTED #community/Community_148

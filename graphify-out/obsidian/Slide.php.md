@@ -1,0 +1,19 @@
+---
+source_file: "app/Models/Slide.php"
+type: "code"
+community: "Core Models & Relations"
+location: "L1"
+tags:
+  - graphify/code
+  - graphify/EXTRACTED
+  - community/Core_Models__Relations
+---
+
+# Slide.php
+
+## Connections
+- [[IlluminateDatabaseEloquentModel]] - `imports` [EXTRACTED]
+- [[IlluminateDatabaseEloquentRelationsBelongsTo]] - `imports` [EXTRACTED]
+- [[Slide]] - `contains` [EXTRACTED]
+
+#graphify/code #graphify/EXTRACTED #community/Core_Models__Relations
