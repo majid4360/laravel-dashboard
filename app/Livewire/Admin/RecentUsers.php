@@ -14,6 +14,12 @@ class RecentUsers extends Component
     public string $sortField = 'created_at';
     public string $sortDirection = 'desc';
 
+    // Inline edit state
+    public ?int $editingId = null;
+    public string $editName = '';
+    public string $editEmail = '';
+    public string $editRole = '';
+
     protected $queryString = ['search', 'sortField', 'sortDirection'];
 
     public function updatingSearch()
@@ -31,13 +37,41 @@ class RecentUsers extends Component
         }
     }
 
+    public function editUser(int $id): void
+    {
+        $user = User::findOrFail($id);
+        $this->editingId = $id;
+        $this->editName = $user->name;
+        $this->editEmail = $user->email;
+        $this->editRole = (string) ($user->role_id ?? '');
+    }
+
+    public function saveUser(): void
+    {
+        $this->validate([
+            'editName' => 'required|string|max:255',
+            'editEmail' => 'required|email|max:255',
+        ]);
+
+        User::findOrFail($this->editingId)->update([
+            'name' => $this->editName,
+            'email' => $this->editEmail,
+            'role_id' => $this->editRole ?: null,
+        ]);
+
+        $this->editingId = null;
+        session()->flash('message', 'User updated.');
+    }
+
     public function render()
     {
-        $users = User::where('name', 'like', '%' . $this->search . '%')
+        $users = User::with('role')
+            ->where('name', 'like', '%' . $this->search . '%')
             ->orWhere('email', 'like', '%' . $this->search . '%')
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(10);
 
-        return view('livewire.admin.recent-users', ['users' => $users]);
+        $roles = \App\Models\Role::orderBy('name')->get();
+        return view('livewire.admin.recent-users', compact('users', 'roles'));
     }
 }

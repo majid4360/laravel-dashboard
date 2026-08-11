@@ -40,6 +40,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Page expired.'], 419);
+            }
+            return redirect()->route('login')->with('status', 'Your session has expired. Please log in again.');
+        });
+
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, \Illuminate\Http\Request $request) {
             if ($request->isMethod('GET') && !$request->is('admin/*', 'livewire/*', 'push/*', 'pwa/*', 'api/*')) {
                 try {

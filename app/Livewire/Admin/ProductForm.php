@@ -33,7 +33,7 @@ class ProductForm extends Component
     public string $sku = '';
     public string $description = '';
     public string $short_description = '';
-    public string $status = 'draft';
+    public string $status = 'published';
     public string $visibility = 'catalog';
     public bool $featured = false;
     public ?string $main_image = null;

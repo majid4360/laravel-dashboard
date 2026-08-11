@@ -653,9 +653,11 @@
                     @endif
                 </div>
 
-                <div class="px-6 pb-6 flex gap-3 justify-end">
-                    <a href="{{ route('products') }}" wire:navigate class="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">All Products</a>
-                    <a href="{{ route('products.create') }}" wire:navigate class="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Add New</a>
+                <div class="px-6 pb-6 flex flex-wrap gap-2 justify-end">
+                    <button type="button" wire:click="$set('activeTab', 'content'); $set('showSavedModal', false)" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Content Builder</button>
+                    <button type="button" wire:click="$set('activeTab', 'seo'); $set('showSavedModal', false)" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">SEO Tab</button>
+                    <a href="{{ route('products') }}" wire:navigate class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">All Products</a>
+                    <a href="{{ route('products.create') }}" wire:navigate class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Add New</a>
                     <button type="button" wire:click="$set('showSavedModal', false)" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 transition-colors">Continue Editing</button>
                 </div>
             </div>
