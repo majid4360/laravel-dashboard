@@ -93,7 +93,7 @@ class BrandForm extends Component
 
     public function pickerUpload(): void
     {
-        $this->validate(['pickerNewUploads.*' => 'image|max:10240']);
+        $this->validate(['pickerNewUploads.*' => 'image|max:51200']);
 
         $manager = new ImageManager(new Driver());
 

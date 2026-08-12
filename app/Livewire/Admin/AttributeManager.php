@@ -82,10 +82,11 @@ class AttributeManager extends Component
     {
         $term = $this->terms[$index] ?? null;
         if ($term && !empty($term['id'])) {
-            ProductAttributeTerm::find($term['id'])?->delete();
+            ProductAttributeTerm::find($term['id'], ['*'])?->delete();
         }
         unset($this->terms[$index]);
         $this->terms = array_values($this->terms);
+        $this->dispatch('attribute-manager-updated');
     }
 
     public function moveTermUp(int $index): void
@@ -125,7 +126,7 @@ class AttributeManager extends Component
 
     public function pickerUpload(): void
     {
-        $this->validate(['pickerNewUploads.*' => 'image|max:10240']);
+        $this->validate(['pickerNewUploads.*' => 'image|max:51200']);
         $manager = new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
         foreach ($this->pickerNewUploads as $upload) {
             $hash = md5(uniqid() . $upload->getClientOriginalName());
@@ -142,7 +143,7 @@ class AttributeManager extends Component
                 'path' => "images/{$hash}.webp",
                 'size' => $upload->getSize(),
                 'mime_type' => 'image/webp',
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
             ]);
             $this->pickExistingImage("images/{$hash}.webp");
         }
@@ -181,7 +182,7 @@ class AttributeManager extends Component
                 'sort_order' => $i,
             ];
             if (!empty($term['id'])) {
-                ProductAttributeTerm::find($term['id'])?->update($data);
+                ProductAttributeTerm::find($term['id'], ['*'])?->update($data);
             } else {
                 $attr->terms()->create($data);
             }
@@ -189,18 +190,20 @@ class AttributeManager extends Component
 
         $this->cancel();
         session()->flash('message', 'Attribute saved.');
+        $this->dispatch('attribute-manager-updated');
     }
 
     public function delete(int $id): void
     {
         ProductAttribute::findOrFail($id)->delete();
         session()->flash('message', 'Attribute deleted.');
+        $this->dispatch('attribute-manager-updated');
     }
 
     public function render()
     {
         $attributes = ProductAttribute::withCount('terms')->orderBy('name')->get();
-        $pickerImages = Image::latest()->paginate(20, pageName: 'attrPickerPage');
+        $pickerImages = Image::latest('created_at')->paginate(20, ['*'], 'attrPickerPage');
         return view('livewire.admin.attribute-manager', compact('attributes', 'pickerImages'));
     }
 }

@@ -17,7 +17,7 @@ class ImageUpload extends Component
     private int $uploadedCount = 0;
 
     protected $rules = [
-        'uploads.*' => 'image|max:10240',
+        'uploads.*' => 'image|max:51200',
     ];
 
     protected $messages = [

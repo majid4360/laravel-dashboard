@@ -11,6 +11,7 @@ class ImageGallery extends Component
 {
     use WithPagination;
 
+    public array $selected = [];
     public $confirmingDelete = null;
     public $previewImage = null;
 
@@ -49,6 +50,38 @@ class ImageGallery extends Component
         $this->confirmingDelete = null;
         $this->dispatch('image-deleted');
         session()->flash('message', 'Image deleted.');
+    }
+
+    public function toggleSelect($id): void
+    {
+        if (in_array($id, $this->selected)) {
+            $this->selected = array_values(array_diff($this->selected, [$id]));
+        } else {
+            $this->selected[] = $id;
+        }
+    }
+
+    public function selectAll(): void
+    {
+        $ids = Image::latest()->paginate(24)->pluck('id')->toArray();
+        $this->selected = $this->selected === $ids ? [] : $ids;
+    }
+
+    public function deleteSelected(): void
+    {
+        $images = Image::whereIn('id', $this->selected)->get();
+        foreach ($images as $image) {
+            Storage::disk('public')->delete($image->path);
+            foreach (['small_path', 'medium_path', 'large_path'] as $field) {
+                if ($image->$field) {
+                    Storage::disk('public')->delete($image->$field);
+                }
+            }
+            $image->delete();
+        }
+        $count = $images->count();
+        $this->selected = [];
+        session()->flash('message', "{$count} image" . ($count !== 1 ? 's' : '') . " deleted.");
     }
 
     public function render()

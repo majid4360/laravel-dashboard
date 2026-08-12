@@ -3,7 +3,8 @@
         <div class="mb-4 p-3 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-sm rounded-lg">{{ session('message') }}</div>
     @endif
 
-    <form wire:submit="save" class="max-w-2xl">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <form wire:submit="save" class="xl:col-span-2">
         <div class="bg-white dark:bg-gray-900 rounded-xl shadow-sm dark:shadow-2xl border border-gray-200 dark:border-gray-800 p-6 space-y-6">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ $category ? 'Edit Category' : 'Add Category' }}</h2>
 
@@ -57,6 +58,47 @@
         </div>
     </form>
 
+    {{-- Existing categories table --}}
+    <div class="bg-white dark:bg-gray-900 rounded-xl shadow-sm dark:shadow-2xl border border-gray-200 dark:border-gray-800 p-6 h-fit">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Categories</h2>
+            <a href="{{ route('categories') }}" wire:navigate class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-900">View all</a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider bg-gray-50 dark:bg-gray-800/50">
+                        <th class="px-4 py-3">Category</th>
+                        <th class="px-4 py-3">Parent</th>
+                        <th class="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+                    @forelse ($allCategories as $cat)
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-3">
+                                    @if ($cat->image)
+                                        <img src="{{ Storage::url($cat->image) }}" class="w-8 h-8 rounded object-cover">
+                                    @endif
+                                    <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $cat->name }}</span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{{ $cat->parent?->name ?? '—' }}</td>
+                            <td class="px-4 py-3 text-right text-sm font-medium">
+                                <a href="{{ route('categories.edit', $cat->id) }}" wire:navigate class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900">Edit</a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="3" class="px-4 py-8 text-center text-sm text-gray-500">No categories yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+    </div>
+
     {{-- Image Picker Modal --}}
     @if ($pickerTarget)
         <div class="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4">
@@ -78,7 +120,7 @@
                         <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors cursor-pointer" @click="$refs.catPickerInput.click()">
                             <svg class="mx-auto w-8 h-8 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                             <p class="mt-2 text-sm text-gray-600 dark:text-gray-400"><span class="font-medium text-indigo-600 dark:text-indigo-400">Browse files</span> or drag & drop</p>
-                            <input x-ref="catPickerInput" type="file" multiple accept="image/*" class="hidden" wire:model.live="pickerNewUploads">
+                            <input x-ref="catPickerInput" type="file" multiple accept="image/*" class="hidden" wire:model="pickerNewUploads">
                         </div>
                     </div>
 

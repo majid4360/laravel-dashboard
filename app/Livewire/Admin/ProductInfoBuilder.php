@@ -201,7 +201,7 @@ class ProductInfoBuilder extends Component
 
     public function pickerUpload(): void
     {
-        $this->validate(['pickerNewUploads.*' => 'image|max:10240']);
+        $this->validate(['pickerNewUploads.*' => 'image|max:51200']);
         $manager = new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
         foreach ($this->pickerNewUploads as $upload) {
             $hash = md5(uniqid() . $upload->getClientOriginalName());
@@ -218,7 +218,7 @@ class ProductInfoBuilder extends Component
                 'path' => "images/{$hash}.webp",
                 'size' => $upload->getSize(),
                 'mime_type' => 'image/webp',
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
             ]);
             if ($this->pickerTarget === 'thumbnail') {
                 $this->applyThumbnail($this->pickerSectionIndex, $this->pickerMediaIndex, "images/{$hash}.webp");
@@ -245,7 +245,7 @@ class ProductInfoBuilder extends Component
         if (!$this->productId) return;
 
         DB::transaction(function () {
-            ProductInformationSection::where('product_id', $this->productId)->delete();
+            ProductInformationSection::where('product_id', '=', $this->productId, 'and')->delete();
 
             foreach ($this->builder as $si => $section) {
                 if (empty(trim($section['title'] ?? ''))) continue;
@@ -287,7 +287,7 @@ class ProductInfoBuilder extends Component
 
     public function render()
     {
-        $sizeGuides = SizeGuide::where('status', 'active')->orderBy('name')->get();
+        $sizeGuides = SizeGuide::where('status', '=', 'active', 'and')->orderBy('name')->get();
         return view('livewire.admin.product-info-builder', ['sizeGuides' => $sizeGuides, 'typeLabels' => self::TYPES]);
     }
 }

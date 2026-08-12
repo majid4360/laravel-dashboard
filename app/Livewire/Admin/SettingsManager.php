@@ -82,7 +82,7 @@ class SettingsManager extends Component
 
         foreach ($uploadMap as $settingKey => $uploadProp) {
             if ($this->$uploadProp) {
-                $this->validateOnly($uploadProp, [$uploadProp => 'image|max:10240']);
+                $this->validateOnly($uploadProp, [$uploadProp => 'image|max:51200']);
                 $hash = md5(uniqid());
                 $img = $manager->decodePath($this->$uploadProp->getRealPath());
                 $img->scaleDown(width: 1200);
@@ -189,7 +189,7 @@ class SettingsManager extends Component
 
     public function pickerUpload(): void
     {
-        $this->validate(['pickerNewUploads.*' => 'image|max:10240']);
+        $this->validate(['pickerNewUploads.*' => 'image|max:51200']);
         $manager = new ImageManager(new Driver());
         foreach ($this->pickerNewUploads as $upload) {
             $hash = md5(uniqid() . $upload->getClientOriginalName());

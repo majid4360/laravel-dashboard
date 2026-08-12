@@ -89,7 +89,7 @@ class CategoryForm extends Component
 
     public function pickerUpload(): void
     {
-        $this->validate(['pickerNewUploads.*' => 'image|max:10240']);
+        $this->validate(['pickerNewUploads.*' => 'image|max:51200']);
 
         $manager = new ImageManager(new Driver());
 
@@ -124,7 +124,7 @@ class CategoryForm extends Component
                 'large_path' => $savedPaths['large'] ?? null,
                 'size' => $upload->getSize(),
                 'mime_type' => 'image/webp',
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
             ]);
 
             $this->selectImage($image->path);
@@ -135,9 +135,8 @@ class CategoryForm extends Component
 
     public function render()
     {
-        $categories = Category::with('parent')->whereNull('parent_id')->orWhere('id', $this->parent_id)->orderBy('name')->get();
         $allCategories = Category::with('parent')->orderBy('name')->get();
-        $pickerImages = Image::latest()->paginate(20, pageName: 'pickerPage');
-        return view('livewire.admin.category-form', compact('categories', 'allCategories', 'pickerImages'));
+        $pickerImages = Image::latest('created_at')->paginate(20, ['*'], 'pickerPage');
+        return view('livewire.admin.category-form', compact('allCategories', 'pickerImages'));
     }
 }

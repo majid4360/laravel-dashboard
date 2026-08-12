@@ -6,7 +6,7 @@
     <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Attributes</h3>
         @if ($editingId === null)
-            <button wire:click="createNew" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700">+ Add Attribute</button>
+            <button type="button" wire:click="createNew" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700">+ Add Attribute</button>
         @endif
     </div>
 
@@ -43,15 +43,15 @@
             <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
                 <div class="flex items-center justify-between mb-3">
                     <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300">Values / Terms ({{ count($terms) }})</h4>
-                    <button wire:click="addTerm" class="px-3 py-1.5 bg-emerald-600 text-white text-xs rounded-lg">+ Add Value</button>
+                    <button type="button" wire:click="addTerm" class="px-3 py-1.5 bg-emerald-600 text-white text-xs rounded-lg">+ Add Value</button>
                 </div>
                 @if (count($terms))
                     <div class="space-y-2">
                         @foreach ($terms as $index => $term)
                             <div class="flex items-center gap-2">
                                 <div class="flex flex-col">
-                                    <button wire:click="moveTermUp({{ $index }})" class="text-gray-400 hover:text-gray-600 text-[10px] leading-none">&uarr;</button>
-                                    <button wire:click="moveTermDown({{ $index }})" class="text-gray-400 hover:text-gray-600 text-[10px] leading-none">&darr;</button>
+                                    <button type="button" wire:click="moveTermUp({{ $index }})" class="text-gray-400 hover:text-gray-600 text-[10px] leading-none">&uarr;</button>
+                                    <button type="button" wire:click="moveTermDown({{ $index }})" class="text-gray-400 hover:text-gray-600 text-[10px] leading-none">&darr;</button>
                                 </div>
                                 <input type="text" wire:model="terms.{{ $index }}.name" placeholder="Value name (e.g. Red, Large)" class="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 dark:text-gray-200">
                                 @if ($type === 'color')
@@ -64,16 +64,16 @@
                                         @if ($term['image'])
                                             <img src="{{ Storage::url($term['image']) }}" class="w-9 h-9 object-cover rounded border">
                                         @endif
-                                        <button wire:click="openTermImagePicker({{ $index }})" class="px-2 py-1.5 border border-gray-300 dark:border-gray-600 rounded text-xs hover:bg-gray-50">Image</button>
+                                        <button type="button" wire:click="openTermImagePicker({{ $index }})" class="px-2 py-1.5 border border-gray-300 dark:border-gray-600 rounded text-xs hover:bg-gray-50">Image</button>
                                         @if ($term['image'])
-                                            <button wire:click="$set('terms.{{ $index }}.image', null)" class="text-red-500 text-xs">&times;</button>
+                                            <button type="button" wire:click="$set('terms.{{ $index }}.image', null)" class="text-red-500 text-xs">&times;</button>
                                         @endif
                                     </div>
                                 @elseif ($type === 'button')
                                     <input type="text" wire:model="terms.{{ $index }}.label" placeholder="Label (e.g. NEW)" class="w-24 px-2 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 dark:text-gray-200">
                                     <input type="color" wire:model="terms.{{ $index }}.color" class="w-9 h-9 border border-gray-300 dark:border-gray-600 rounded" title="Button color">
                                 @endif
-                                <button wire:click="removeTerm({{ $index }})" class="text-red-500 hover:text-red-700 text-sm">&times;</button>
+                                <button type="button" wire:click="removeTerm({{ $index }})" class="text-red-500 hover:text-red-700 text-sm">&times;</button>
                             </div>
                         @endforeach
                     </div>
@@ -84,8 +84,8 @@
             </div>
 
             <div class="flex gap-3">
-                <button wire:click="save" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700">Save Attribute</button>
-                <button wire:click="cancel" class="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-sm rounded-lg">Cancel</button>
+                <button type="button" wire:click="save" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700">Save Attribute</button>
+                <button type="button" wire:click="cancel" class="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-sm rounded-lg">Cancel</button>
             </div>
         </div>
     @endif
@@ -112,8 +112,8 @@
                         <td class="px-4 py-3 text-sm">{{ $attribute->is_taxonomy ? 'Yes' : 'No' }}</td>
                         <td class="px-4 py-3 text-sm text-gray-600">{{ $attribute->terms_count }}</td>
                         <td class="px-4 py-3 text-right text-sm font-medium space-x-2">
-                            <button wire:click="edit({{ $attribute->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
-                            <button wire:click="delete({{ $attribute->id }})" class="text-red-600 hover:text-red-800">Delete</button>
+                            <button type="button" wire:click="edit({{ $attribute->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                            <button type="button" wire:click="delete({{ $attribute->id }})" class="text-red-600 hover:text-red-800">Delete</button>
                         </td>
                     </tr>
                 @empty
@@ -129,7 +129,7 @@
             <div class="bg-white dark:bg-gray-900 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-800 w-full max-w-2xl max-h-[80vh] flex flex-col">
                 <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800">
                     <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Select Value Image</h3>
-                    <button wire:click="$set('pickerTarget', null)" class="text-gray-400 hover:text-gray-600">&times;</button>
+                    <button type="button" wire:click="$set('pickerTarget', null)" class="text-gray-400 hover:text-gray-600">&times;</button>
                 </div>
                 <div class="flex-1 overflow-y-auto p-6">
                     <div x-data="{ dragging: false }" x-on:dragover.prevent="dragging = true" x-on:dragleave.prevent="dragging = false"
@@ -149,12 +149,12 @@
                             @foreach ($pickerNewUploads as $upload)
                                 <img src="{{ $upload->temporaryUrl() }}" class="w-14 h-14 object-cover rounded border">
                             @endforeach
-                            <button wire:click="pickerUpload" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg">Upload</button>
+                            <button type="button" wire:click="pickerUpload" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg">Upload</button>
                         </div>
                     @endif
                     <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
                         @foreach ($pickerImages as $image)
-                            <button wire:click="pickExistingImage('{{ $image->path }}')">
+                            <button type="button" wire:click="pickExistingImage('{{ $image->path }}')">
                                 <img src="{{ $image->smallUrl() ?? Storage::url($image->path) }}" class="w-full h-16 object-cover rounded-lg border-2 border-gray-200 hover:border-indigo-400">
                             </button>
                         @endforeach

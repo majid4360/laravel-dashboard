@@ -110,7 +110,7 @@ class PopupManager extends Component
         $this->validate();
 
         if ($this->upload) {
-            $this->validate(['upload' => 'image|max:10240']);
+            $this->validate(['upload' => 'image|max:51200']);
             $manager = new ImageManager(new Driver());
             $hash = md5(uniqid());
             $img = $manager->decodePath($this->upload->getRealPath());
@@ -163,7 +163,7 @@ class PopupManager extends Component
 
     public function pickerUpload(): void
     {
-        $this->validate(['pickerNewUploads.*' => 'image|max:10240']);
+        $this->validate(['pickerNewUploads.*' => 'image|max:51200']);
         $manager = new ImageManager(new Driver());
         foreach ($this->pickerNewUploads as $upload) {
             $hash = md5(uniqid() . $upload->getClientOriginalName());

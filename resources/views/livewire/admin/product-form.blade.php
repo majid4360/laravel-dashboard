@@ -599,7 +599,7 @@
     </form>
 
     {{-- Saved Summary Modal --}}
-    @if ($showSavedModal)
+    @if (session()->has('show_saved_modal'))
         <div class="fixed inset-0 z-[300] flex items-center justify-center bg-black/60 p-4">
             <div class="bg-white dark:bg-gray-900 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-800 w-full max-w-lg">
                 <div class="px-6 py-5 text-center">
@@ -654,11 +654,11 @@
                 </div>
 
                 <div class="px-6 pb-6 flex flex-wrap gap-2 justify-end">
-                    <button type="button" wire:click="$set('activeTab', 'content'); $set('showSavedModal', false)" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Content Builder</button>
-                    <button type="button" wire:click="$set('activeTab', 'seo'); $set('showSavedModal', false)" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">SEO Tab</button>
+                    <button type="button" wire:click="$set('activeTab', 'content')" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Content Builder</button>
+                    <button type="button" wire:click="$set('activeTab', 'seo')" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">SEO Tab</button>
                     <a href="{{ route('products') }}" wire:navigate class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">All Products</a>
                     <a href="{{ route('products.create') }}" wire:navigate class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Add New</a>
-                    <button type="button" wire:click="$set('showSavedModal', false)" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 transition-colors">Continue Editing</button>
+                    <button type="button" wire:click="$refresh" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 transition-colors">Continue Editing</button>
                 </div>
             </div>
         </div>
@@ -699,7 +699,7 @@
                         <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors cursor-pointer" @click="$refs.pickerInput.click()">
                             <svg class="mx-auto w-8 h-8 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                             <p class="mt-2 text-sm text-gray-600 dark:text-gray-400"><span class="font-medium text-indigo-600 dark:text-indigo-400">Browse files</span> or drag & drop</p>
-                            <input x-ref="pickerInput" type="file" multiple accept="image/*" class="hidden" wire:model.live="pickerNewUploads">
+                            <input x-ref="pickerInput" type="file" multiple accept="image/*" class="hidden" wire:model="pickerNewUploads">
                         </div>
                     </div>
 

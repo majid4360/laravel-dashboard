@@ -27,11 +27,11 @@ class ProductInformationSection extends Model
 
     public function items(): HasMany
     {
-        return $this->hasMany(ProductInformationItem::class)->orderBy('sort_order');
+        return $this->hasMany(ProductInformationItem::class, 'section_id')->orderBy('sort_order');
     }
 
     public function media(): HasMany
     {
-        return $this->hasMany(ProductInformationMedia::class)->orderBy('sort_order');
+        return $this->hasMany(ProductInformationMedia::class, 'section_id')->orderBy('sort_order');
     }
 }

@@ -39,13 +39,13 @@
                 @foreach ($focusKeywords as $index => $keyword)
                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/20 text-xs text-indigo-700 dark:text-indigo-300">
                         {{ $keyword }}
-                        <button wire:click="removeKeyword({{ $index }})" class="text-indigo-400 hover:text-red-500">&times;</button>
+                        <button type="button" wire:click="removeKeyword({{ $index }})" class="text-indigo-400 hover:text-red-500">&times;</button>
                     </span>
                 @endforeach
             </div>
             <div class="flex gap-2">
                 <input type="text" wire:model="newKeyword" wire:keydown.enter="addKeyword" placeholder="Add a focus keyword..." class="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 dark:text-gray-200">
-                <button wire:click="addKeyword" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700">Add</button>
+                <button type="button" wire:click="addKeyword" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700">Add</button>
             </div>
             @if (count($keywords))
                 <div class="mt-3 space-y-1.5">
@@ -172,8 +172,8 @@
         </div>
 
         <div class="flex items-center gap-3">
-            <button wire:click="save" class="px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">Save SEO Settings</button>
-            <button wire:click="refreshAnalysis" class="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm rounded-lg">Refresh Analysis</button>
+            <button type="button" wire:click="save" class="px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">Save SEO Settings</button>
+            <button type="button" wire:click="refreshAnalysis" class="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm rounded-lg">Refresh Analysis</button>
         </div>
     </div>
 </div>

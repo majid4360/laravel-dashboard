@@ -186,7 +186,7 @@
                         <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors cursor-pointer" @click="$refs.floatPickerInput.click()">
                             <svg class="mx-auto w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                             <p class="mt-2 text-sm text-gray-600"><span class="font-medium text-indigo-600">Browse files</span> or drag & drop</p>
-                            <input x-ref="floatPickerInput" type="file" multiple accept="image/*" class="hidden" wire:model.live="pickerNewUploads">
+                            <input x-ref="floatPickerInput" type="file" multiple accept="image/*" class="hidden" wire:model="pickerNewUploads">
                         </div>
                     </div>
                     @if ($pickerNewUploads)

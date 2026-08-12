@@ -13,6 +13,7 @@ use App\Models\Tag;
 use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -86,7 +87,7 @@ class ProductForm extends Component
     public ?int $variationPickerIndex = null;
 
     // saved summary modal
-    public bool $showSavedModal = false;
+    // saved modal state is managed via session flash — see save() method
     public array $savedSummary = [];
 
     protected function rules(): array
@@ -229,7 +230,7 @@ class ProductForm extends Component
 
     public function pickerUpload(): void
     {
-        $this->validate(['pickerNewUploads.*' => 'image|max:10240']);
+        $this->validate(['pickerNewUploads.*' => 'image|max:51200']);
 
         $manager = new ImageManager(new Driver());
         $paths = [];
@@ -265,7 +266,7 @@ class ProductForm extends Component
                 'large_path' => $savedPaths['large'] ?? null,
                 'size' => $upload->getSize(),
                 'mime_type' => 'image/webp',
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
             ]);
 
             $paths[] = $image->path;
@@ -279,6 +280,7 @@ class ProductForm extends Component
                     $this->gallery[] = $path;
                 }
                 $this->pickerSelected = end($paths);
+                $this->pickerTarget = null;
             } else {
                 $this->pickerSelected = $paths[0];
                 $this->selectImage($paths[0]);
@@ -396,6 +398,13 @@ class ProductForm extends Component
         $this->attributeSelections = array_values($this->attributeSelections);
     }
 
+    #[On('attribute-manager-updated')]
+    public function refreshAttributeOptions(): void
+    {
+        // AttributeManager created/edited/deleted attributes or terms —
+        // re-render so the "Assign Attributes" dropdown + term list stay fresh.
+    }
+
     public function generateVariationsFromAttributes(): void
     {
         $this->generateVariations = true;
@@ -405,8 +414,8 @@ class ProductForm extends Component
         if ($selectedAttrs->isEmpty()) return;
 
         $termSets = $selectedAttrs->map(function ($sel) {
-            $attr = ProductAttribute::find($sel['attribute_id']);
-            $terms = ProductAttributeTerm::whereIn('id', $sel['term_ids'])->get();
+            $attr = ProductAttribute::find($sel['attribute_id'], ['*']);
+            $terms = ProductAttributeTerm::whereIn('id', $sel['term_ids'], 'and', false)->get();
             return [
                 'attr_name' => $attr?->name ?? 'unknown',
                 'terms' => $terms->map(fn($t) => ['id' => (string) $t->id, 'name' => $t->name])->toArray(),
@@ -459,7 +468,7 @@ class ProductForm extends Component
             'main_image' => $this->main_image,
             'gallery_images' => $this->gallery,
             'brand_id' => $this->brand_id ?: null,
-            'user_id' => auth()->id(),
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
         ];
 
         if ($this->product) {
@@ -565,7 +574,7 @@ class ProductForm extends Component
             foreach ($this->variations as $v) {
                 if ($v['id']) {
                     $keptIds[] = $v['id'];
-                    $variation = ProductVariation::find($v['id']);
+                    $variation = ProductVariation::find($v['id'], ['*']);
                     if ($variation) {
                         $variation->update([
                             'sku' => $v['sku'] ?: null,
@@ -593,7 +602,7 @@ class ProductForm extends Component
                 }
             }
             $toDelete = array_diff($existingIds, $keptIds);
-            ProductVariation::whereIn('id', $toDelete)->delete();
+            ProductVariation::whereIn('id', $toDelete, 'and', false)->delete();
         }
 
         // Save downloadables
@@ -611,7 +620,7 @@ class ProductForm extends Component
 
         $action = $this->product->wasRecentlyCreated ? 'product_created' : 'product_updated';
         $label = $this->product->wasRecentlyCreated ? 'Created' : 'Updated';
-        auth()->user()?->logActivity($action, "{$label} product: {$this->product->name}");
+        \Illuminate\Support\Facades\Auth::user()?->logActivity($action, "{$label} product: {$this->product->name}");
 
         $this->syncSeoFromProduct();
 
@@ -624,10 +633,11 @@ class ProductForm extends Component
             'price' => $this->regular_price,
             'stock_status' => $this->stock_status,
             'variations_count' => count($this->variations),
-            'categories' => Category::whereIn('id', $this->selectedCategories)->pluck('name')->join(', '),
+            'categories' => Category::whereIn('id', $this->selectedCategories, 'and', false)->pluck('name')->join(', '),
             'is_new' => $this->product->wasRecentlyCreated,
         ];
-        $this->showSavedModal = true;
+        // Flash auto-clears after the next request — no stale state
+        session()->flash('show_saved_modal', true);
     }
 
     /**
@@ -639,10 +649,10 @@ class ProductForm extends Component
         $seo = $this->product->seo();
 
         $categoryNames = $this->selectedCategories
-            ? Category::whereIn('id', $this->selectedCategories)->pluck('name')->join(', ')
+            ? Category::whereIn('id', $this->selectedCategories, 'and', false)->pluck('name')->join(', ')
             : '';
 
-        $brandName = Brand::find($this->brand_id)?->name;
+        $brandName = Brand::find($this->brand_id, ['*'])?->name;
 
         $service = app(\App\Services\Seo\SeoService::class);
 
@@ -700,8 +710,14 @@ class ProductForm extends Component
         $categories = Category::with('children')->whereNull('parent_id')->orderBy('name')->get();
         $tags = Tag::orderBy('name')->get();
         $attributes = ProductAttribute::with('terms')->orderBy('name')->get();
-        $pickerImages = Image::latest()->paginate(20, pageName: 'pickerPage');
+        $pickerImages = Image::latest('created_at')->paginate(20, ['*'], 'pickerPage');
 
-        return view('livewire.admin.product-form', compact('brands', 'categories', 'tags', 'attributes', 'pickerImages'));
+        return view('livewire.admin.product-form', [
+            'brands' => $brands,
+            'categories' => $categories,
+            'tags' => $tags,
+            'attributes' => $attributes,
+            'pickerImages' => $pickerImages,
+        ]);
     }
 }

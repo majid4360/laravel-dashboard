@@ -17,7 +17,7 @@ class ImagePicker extends Component
     public $newUploads = [];
 
     protected $rules = [
-        'newUploads.*' => 'image|max:10240',
+        'newUploads.*' => 'image|max:51200',
     ];
 
     public function upload()

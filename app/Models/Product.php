@@ -141,7 +141,7 @@ class Product extends Model
     public function attributeTerms(): BelongsToMany
     {
         return $this->belongsToMany(ProductAttributeTerm::class, 'product_attribute_map')
-            ->withPivot(['is_visible_on_product_page', 'is_used_for_variations'])
+            ->withPivot(['product_attribute_id', 'is_visible_on_product_page', 'is_used_for_variations'])
             ->withTimestamps();
     }
 

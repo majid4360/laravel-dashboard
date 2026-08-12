@@ -5,9 +5,25 @@
 
     <div class="bg-white dark:bg-gray-900 rounded-xl shadow-sm dark:shadow-2xl border border-gray-200 dark:border-gray-800 p-6">
         @if ($images->count())
+            {{-- Bulk actions --}}
+            @if (count($selected))
+                <div class="mb-4 flex items-center justify-between bg-indigo-50 dark:bg-indigo-900/20 rounded-lg px-4 py-2">
+                    <span class="text-sm text-indigo-700 dark:text-indigo-300">{{ count($selected) }} selected</span>
+                    <button wire:click="deleteSelected" wire:confirm="Delete selected images?" class="px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-lg hover:bg-red-700">Delete Selected</button>
+                </div>
+            @endif
+
+            <div class="flex items-center gap-2 mb-3">
+                <input type="checkbox" wire:change="selectAll()" {{ count($selected) === $images->count() ? 'checked' : '' }} class="rounded border-gray-300 text-indigo-600">
+                <span class="text-xs text-gray-500">Select all on page</span>
+            </div>
+
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
                 @foreach ($images as $image)
-                    <div class="relative group bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                    <div class="relative group bg-gray-50 dark:bg-gray-800 rounded-lg border {{ in_array($image->id, $selected) ? 'border-indigo-500 dark:border-indigo-400 ring-2 ring-indigo-200 dark:ring-indigo-600/30' : 'border-gray-200 dark:border-gray-700' }} overflow-hidden transition-all">
+                        <div class="absolute top-2 left-2 z-10">
+                            <input type="checkbox" wire:click="toggleSelect({{ $image->id }})" {{ in_array($image->id, $selected) ? 'checked' : '' }} class="rounded border-gray-300 text-indigo-600 shadow-sm">
+                        </div>
                         <button wire:click="viewImage({{ $image->id }})" class="block w-full text-left">
                             <img src="{{ $image->smallUrl() ?? Storage::url($image->path) }}" alt="{{ $image->alt_text ?? $image->original_name }}" class="w-full h-28 object-cover" loading="lazy">
                         </button>
