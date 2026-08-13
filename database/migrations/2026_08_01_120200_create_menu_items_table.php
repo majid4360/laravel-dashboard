@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('subtitle')->nullable();
             $table->string('type')->default('custom'); // custom, route, category, product, brand, divider, heading, html
             $table->string('url')->nullable();
-            $table->string('icon')->nullable();
+            $table->text('icon')->nullable();
             $table->string('badge')->nullable();
             $table->string('permission')->nullable();
             $table->string('visibility')->nullable(); // guest, auth, role:admin...

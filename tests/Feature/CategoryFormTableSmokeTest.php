@@ -24,7 +24,7 @@ class CategoryFormTableSmokeTest extends TestCase
         Category::create(['name' => 'Child Cat', 'slug' => 'child-cat', 'parent_id' => 1]);
 
         $this->actingAs($this->admin())
-            ->get('/categories/create')
+            ->get('/manager/categories/create')
             ->assertOk()
             ->assertSee('Root Cat')
             ->assertSee('Child Cat');
@@ -36,7 +36,7 @@ class CategoryFormTableSmokeTest extends TestCase
         Category::create(['name' => 'Other Cat', 'slug' => 'other-cat']);
 
         $this->actingAs($this->admin())
-            ->get("/categories/{$category->id}/edit")
+            ->get("/manager/categories/{$category->id}/edit")
             ->assertOk()
             ->assertSee('To Edit')
             ->assertSee('Other Cat');

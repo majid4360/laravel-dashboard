@@ -150,7 +150,7 @@
             @click="sidebarOpen = false"
             x-transition:enter="transition-opacity duration-300"
             x-transition:leave="transition-opacity duration-300"
-            class="fixed inset-0 z-40 bg-gray-900/50 dark:bg-gray-950/80 lg:hidden"
+            class="fixed inset-0 z-40 bg-gray-900/50 dark:bg-gray-950/80 lg:hidden backdrop-blur-sm"
             style="display: none;"
         ></div>
 

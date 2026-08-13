@@ -11,6 +11,11 @@ class HandleSeoRedirects
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Skip for Livewire or AJAX requests to prevent unwanted navigation redirects
+        if ($request->header('X-Livewire') || $request->ajax() || $request->wantsJson()) {
+            return $next($request);
+        }
+
         $path = '/' . ltrim($request->path(), '/');
 
         // Normalize trailing slash

@@ -5,6 +5,7 @@ namespace App\Services\Pwa;
 use App\Models\PwaInstallation;
 use App\Models\PwaSetting;
 use App\Models\PwaUsage;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PwaService
@@ -21,9 +22,34 @@ class PwaService
         foreach (self::ICON_SIZES as $size) {
             $src = $s["icon_{$size}"] ?? ($iconPath ? str_replace('{size}', (string) $size, $iconPath) : null);
             if ($src) {
-                $icons[] = ['src' => $src, 'sizes' => "{$size}x{$size}", 'type' => 'image/png', 'purpose' => 'any maskable'];
+                $icons[] = ['src' => Storage::url($src), 'sizes' => "{$size}x{$size}", 'type' => 'image/png', 'purpose' => 'any maskable'];
             }
         }
+
+        // Fallback compliant icons if none uploaded
+        if (empty($icons)) {
+            $icons = [
+                ['src' => 'https://placehold.co/192x192/4f46e5/white?text=PWA', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any maskable'],
+                ['src' => 'https://placehold.co/512x512/4f46e5/white?text=PWA', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'],
+            ];
+        }
+
+        $screenshots = [
+            [
+                'src' => 'https://placehold.co/1280x720/4f46e5/white?text=Desktop+View',
+                'sizes' => '1280x720',
+                'type' => 'image/png',
+                'form_factor' => 'wide',
+                'label' => 'Application Dashboard (Desktop)',
+            ],
+            [
+                'src' => 'https://placehold.co/750x1334/4f46e5/white?text=Mobile+View',
+                'sizes' => '750x1334',
+                'type' => 'image/png',
+                'form_factor' => 'narrow',
+                'label' => 'Application Dashboard (Mobile)',
+            ],
+        ];
 
         $shortcuts = [];
         foreach (json_decode($s['shortcuts'] ?? '[]', true) ?: [] as $sc) {
@@ -44,6 +70,7 @@ class PwaService
         }
 
         return [
+            'id' => '/',
             'name' => $s['app_name'] ?? config('app.name', 'Laravel'),
             'short_name' => $s['short_name'] ?? config('app.name', 'Laravel'),
             'description' => $s['description'] ?? 'Progressive Web Application',
@@ -55,7 +82,8 @@ class PwaService
             'theme_color' => $s['theme_color'] ?? '#4f46e5',
             'lang' => $s['language'] ?? 'en',
             'categories' => $categories,
-            'icons' => $icons ?: [['src' => '/favicon.ico', 'sizes' => '64x64', 'type' => 'image/x-icon']],
+            'icons' => $icons,
+            'screenshots' => $screenshots,
             'shortcuts' => $shortcuts,
         ];
     }
@@ -161,7 +189,7 @@ class PwaService
             $img = $manager->decodePath(storage_path('app/public/' . $sourcePath));
             $img->cover($size, $size);
             $filename = "pwa/icon-{$size}x{$size}.png";
-            $img->toPng()->save(storage_path("app/public/{$filename}"));
+            $img->encode()->save(storage_path("app/public/{$filename}"));
             $generated["icon_{$size}"] = $filename;
         }
 

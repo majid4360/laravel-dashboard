@@ -1,6 +1,6 @@
 <div>
     @if ($enabled)
-        <div x-data="pwaInstall(@js($afterVisits), @js($afterSeconds), @js($reminderInterval), @js($title), @js($message), @js($buttonText))">
+        <div x-data="pwaInstall(@js($afterVisits), @js($afterSeconds), @js($title), @js($message), @js($buttonText))">
             <div x-show="showBanner" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
                  class="fixed bottom-4 right-4 z-[450] w-full max-w-sm bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden"
                  style="display:none;">
@@ -26,11 +26,10 @@
 
         @push('scripts')
         <script>
-            function pwaInstall(afterVisits, afterSeconds, reminderInterval, title, message, buttonText) {
+            function pwaInstall(afterVisits, afterSeconds, title, message, buttonText) {
                 return {
                     showBanner: false,
                     deferredPrompt: null,
-                    installEvent: null,
                     title,
                     message,
                     buttonText,
@@ -44,6 +43,12 @@
                             return;
                         }
                         if (localStorage.getItem(this.installedKey) === '1') return;
+
+                        // Check if dismissed within the last 1 hour (3600000 ms)
+                        const dismissed = parseInt(localStorage.getItem(this.dismissedKey) || '0', 10);
+                        if (dismissed && (Date.now() - dismissed < 3600000)) {
+                            return; // Suppress prompt for 1 hour
+                        }
 
                         // visit counting
                         let visits = parseInt(localStorage.getItem(this.visitKey) || '0', 10);
@@ -59,19 +64,13 @@
 
                         // auto-show after seconds
                         setTimeout(() => this.maybeShow(), afterSeconds * 1000);
-
-                        // reminder interval re-show
-                        const dismissed = parseInt(localStorage.getItem(this.dismissedKey) || '0', 10);
-                        if (dismissed) {
-                            const daysSince = Math.floor((Date.now() - dismissed) / 86400000);
-                            if (daysSince >= reminderInterval) {
-                                setTimeout(() => this.maybeShow(true), 5000);
-                            }
-                        }
                     },
                     maybeShow(force = false) {
                         if (this.showBanner) return;
                         if (localStorage.getItem(this.installedKey) === '1') return;
+                        const dismissed = parseInt(localStorage.getItem(this.dismissedKey) || '0', 10);
+                        if (dismissed && (Date.now() - dismissed < 3600000)) return;
+
                         const visits = parseInt(localStorage.getItem(this.visitKey) || '0', 10);
                         if (this.deferredPrompt || force || visits >= afterVisits) {
                             this.showBanner = true;
@@ -88,7 +87,6 @@
                             if (choice.outcome === 'accepted') {
                                 localStorage.setItem(this.installedKey, '1');
                                 this.track('install', { install_source: 'banner' });
-                                // notify service worker
                                 const reg = await navigator.serviceWorker?.getRegistration();
                                 reg?.active?.postMessage({ type: 'INSTALLED', data: this.deviceInfo() });
                             }

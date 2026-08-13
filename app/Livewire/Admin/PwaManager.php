@@ -3,9 +3,12 @@
 namespace App\Livewire\Admin;
 
 use App\Models\PwaSetting;
+use App\Models\Image;
 use App\Services\Pwa\PwaService;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class PwaManager extends Component
 {
@@ -20,6 +23,12 @@ class PwaManager extends Component
     public array $syncActions = [];
     public $iconUpload = null;
     public string $message = '';
+
+    // Image Picker state
+    public ?string $pickerTarget = null;
+    public $pickerNewUploads = [];
+    public ?string $pickerSelected = null;
+    public ?int $pickerPage = 1;
 
     public const DISPLAY_MODES = ['standalone' => 'Standalone', 'fullscreen' => 'Fullscreen', 'minimal-ui' => 'Minimal UI', 'browser' => 'Browser'];
     public const ORIENTATIONS = ['any' => 'Any', 'portrait' => 'Portrait', 'landscape' => 'Landscape'];
@@ -95,7 +104,7 @@ class PwaManager extends Component
 
     public function generateIcons(): void
     {
-        $this->validate(['iconUpload' => 'required|image|max:5120']);
+        $this->validate(['iconUpload' => 'required|image|max:51200']);
         $hash = md5(uniqid());
         $path = $this->iconUpload->storeAs('pwa', "source-{$hash}.png", 'public');
 
@@ -119,6 +128,42 @@ class PwaManager extends Component
         $this->settings['app_version'] = (string) ((float) ($this->settings['app_version'] ?? '1.0.0'));
     }
 
+    public function selectImage(string $path): void
+    {
+        if ($this->pickerTarget) {
+            $this->settings[$this->pickerTarget] = $path;
+        }
+        $this->pickerTarget = null;
+        $this->pickerSelected = null;
+        $this->pickerNewUploads = [];
+    }
+
+    public function pickerUpload(): void
+    {
+        $this->validate(['pickerNewUploads.*' => 'image|max:51200']);
+        $manager = new ImageManager(new Driver());
+        foreach ($this->pickerNewUploads as $upload) {
+            $hash = md5(uniqid() . $upload->getClientOriginalName());
+            $img = $manager->decodePath($upload->getRealPath());
+            $img->save(storage_path("app/public/images/{$hash}.webp"));
+            foreach (['small' => 150, 'medium' => 400, 'large' => 800] as $label => $maxDim) {
+                $r = $manager->decodePath($upload->getRealPath());
+                $r->scaleDown(width: $maxDim, height: $maxDim);
+                $r->save(storage_path("app/public/images/{$hash}_{$label}.webp"));
+            }
+            Image::create([
+                'original_name' => $upload->getClientOriginalName(),
+                'filename' => "{$hash}.webp",
+                'path' => "images/{$hash}.webp",
+                'size' => $upload->getSize(),
+                'mime_type' => 'image/webp',
+                'user_id' => auth()->id(),
+            ]);
+            $this->selectImage("images/{$hash}.webp");
+        }
+        $this->pickerNewUploads = [];
+    }
+
     public function save(): void
     {
         $this->settings['shortcuts'] = json_encode(array_values(array_filter($this->shortcuts, fn ($s) => !empty($s['name']))));
@@ -133,6 +178,8 @@ class PwaManager extends Component
 
     public function render()
     {
+        $pickerImages = Image::latest()->paginate(20, pageName: 'pickerPage');
+
         return view('livewire.admin.pwa-manager', [
             'displayModes' => self::DISPLAY_MODES,
             'orientations' => self::ORIENTATIONS,
@@ -142,6 +189,7 @@ class PwaManager extends Component
             'offlineOptions' => self::OFFLINE_OPTIONS,
             'syncOptions' => self::SYNC_OPTIONS,
             'service' => app(PwaService::class),
+            'pickerImages' => $pickerImages,
         ]);
     }
 }
