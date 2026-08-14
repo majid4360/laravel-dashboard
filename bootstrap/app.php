@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\HandleSeoRedirects::class,
         ]);
+        $middleware->append(\App\Http\Middleware\StripNoStoreCache::class);
         $middleware->validateCsrfTokens(except: [
             'upload-editor-image',
             'push/subscribe',
@@ -51,6 +52,13 @@ return Application::configure(basePath: dirname(__DIR__))
                     );
                 } catch (\Throwable $ignored) {
                 }
+            }
+            return null;
+        });
+
+        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, \Illuminate\Http\Request $request) {
+            if ($request->header('X-Livewire') || $request->is('livewire/update') || $request->is('livewire/upload-file')) {
+                return redirect()->guest(route('login'));
             }
             return null;
         });

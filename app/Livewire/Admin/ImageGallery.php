@@ -5,11 +5,18 @@ namespace App\Livewire\Admin;
 use App\Models\Image;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
+use Livewire\Attributes\On;
 use Livewire\WithPagination;
 
 class ImageGallery extends Component
 {
     use WithPagination;
+
+    #[On('images-uploaded')]
+    public function refreshGallery(): void
+    {
+        //
+    }
 
     public array $selected = [];
     public $confirmingDelete = null;
