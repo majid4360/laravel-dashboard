@@ -138,7 +138,7 @@ class ReportsService
     {
         $fmt = $granularity === 'month' ? '%Y-%m' : '%Y-%m-%d';
         $grouped = (clone $query)
-            ->selectRaw("strftime('{$fmt}', created_at) as bucket, SUM(total) as revenue, COUNT(*) as orders")
+            ->selectRaw("DATE_FORMAT(created_at, '{$fmt}') as bucket, SUM(total) as revenue, COUNT(*) as orders")
             ->groupBy('bucket')->orderBy('bucket')->get();
 
         $keyed = $grouped->keyBy('bucket');

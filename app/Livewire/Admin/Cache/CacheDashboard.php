@@ -59,7 +59,7 @@ class CacheDashboard extends Component
         $categories = collect($cache->categories())->groupBy('group');
 
         $avgLifetime = (float) CacheEntry::where('expires_at', '>', now())
-            ->selectRaw('coalesce(avg((julianday(expires_at) - julianday(created_at)) * 86400), 0) as avg')
+            ->selectRaw('coalesce(avg(timestampdiff(second, created_at, expires_at)), 0) as avg')
             ->value('avg');
 
         $usageSeries = $snapshots->map(fn ($s) => [strtotime($s->captured_at) * 1000, (int) $s->size_bytes])->values()->all();

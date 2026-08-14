@@ -38,7 +38,7 @@ class Shop extends Component
 
         $bounds = DB::table('product_meta as pm')
             ->join('products as p', 'p.id', '=', 'pm.product_id')
-            ->selectRaw('MIN(CAST(COALESCE(pm.sale_price, pm.regular_price) AS REAL)) as mn, MAX(CAST(COALESCE(pm.sale_price, pm.regular_price) AS REAL)) as mx')
+            ->selectRaw('MIN(COALESCE(pm.sale_price, pm.regular_price)) as mn, MAX(COALESCE(pm.sale_price, pm.regular_price)) as mx')
             ->first();
 
         if ($bounds && $bounds->mn !== null) {
@@ -116,10 +116,10 @@ class Shop extends Component
             ->when($this->search, fn ($q) => $q->where('name', 'like', '%' . $this->search . '%'))
             ->when($this->categoryId, fn ($q) => $q->whereHas('categories', fn ($cq) => $cq->where('categories.id', $this->categoryId)))
             ->when($this->minPrice !== null, function ($q) {
-                $q->whereHas('meta', fn ($mq) => $mq->whereRaw('CAST(COALESCE(sale_price, regular_price) AS REAL) >= ?', [$this->minPrice]));
+                $q->whereHas('meta', fn ($mq) => $mq->whereRaw('COALESCE(sale_price, regular_price) >= ?', [$this->minPrice]));
             })
             ->when($this->maxPrice !== null, function ($q) {
-                $q->whereHas('meta', fn ($mq) => $mq->whereRaw('CAST(COALESCE(sale_price, regular_price) AS REAL) <= ?', [$this->maxPrice]));
+                $q->whereHas('meta', fn ($mq) => $mq->whereRaw('COALESCE(sale_price, regular_price) <= ?', [$this->maxPrice]));
             });
 
         switch ($this->sort) {
@@ -133,10 +133,10 @@ class Shop extends Component
                 $query->orderByDesc('created_at');
                 break;
             case 'price_desc':
-                $query->whereHas('meta')->orderByRaw('(SELECT CAST(COALESCE(meta.sale_price, meta.regular_price) AS REAL) FROM product_meta meta WHERE meta.product_id = products.id) DESC');
+                $query->whereHas('meta')->orderByRaw('(SELECT COALESCE(meta.sale_price, meta.regular_price) FROM product_meta meta WHERE meta.product_id = products.id) DESC');
                 break;
             case 'price_asc':
-                $query->whereHas('meta')->orderByRaw('(SELECT CAST(COALESCE(meta.sale_price, meta.regular_price) AS REAL) FROM product_meta meta WHERE meta.product_id = products.id) ASC');
+                $query->whereHas('meta')->orderByRaw('(SELECT COALESCE(meta.sale_price, meta.regular_price) FROM product_meta meta WHERE meta.product_id = products.id) ASC');
                 break;
             default:
                 $query->orderByDesc('featured')->orderBy('name');

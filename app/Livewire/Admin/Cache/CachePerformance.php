@@ -23,7 +23,7 @@ class CachePerformance extends Component
         $leastUsed = CacheEntry::orderBy('accessed_count')->where('accessed_count', '>=', 0)->take(10)->get(['key', 'category', 'accessed_count']);
 
         $avgTtl = CacheEntry::where('expires_at', '>', now())
-            ->selectRaw('coalesce(avg((julianday(expires_at) - julianday(created_at)) * 86400), 0) as avg')
+            ->selectRaw('coalesce(avg(timestampdiff(second, created_at, expires_at)), 0) as avg')
             ->value('avg');
 
         $diskBytes = $this->dirSize(storage_path('framework/cache'));
